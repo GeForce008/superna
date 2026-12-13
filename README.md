@@ -1,4 +1,4 @@
-# SUPERNATURAL – Die Jagd (Version 2)
+# SUPERNATURAL – Die Jagd (Version 3)
 
 3D-Fan-Spiel für Sanny, gebaut mit **Godot 4.8** (Forward+). Sam und Dean Winchester
 jagen durch eine Nachtstadt: Motel, Diner, Kirche, Friedhof, Spukhaus, Kreuzung,

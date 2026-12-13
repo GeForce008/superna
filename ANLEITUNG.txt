@@ -1,4 +1,4 @@
-SUPERNATURAL - DIE JAGD (Version 2)
+SUPERNATURAL - DIE JAGD (Version 3)
 3D-Fan-Spiel fuer Sanny - Staffeln 1-3
 =======================================
 
@@ -6,7 +6,7 @@ START
 - ZIP entpacken, SUPERNATURAL-Die-Jagd.exe doppelklicken. Keine Installation noetig.
 - Windows SmartScreen warnt evtl. (keine Signatur): "Weitere Informationen" -> "Trotzdem ausfuehren".
 
-NEU IN VERSION 2
+NEU IN VERSION 3
 - Vollwertiges Hauptmenue: Kampagne, Folgenauswahl, Story-Journal mit allen 60 Folgen
   der Staffeln 1-3, Charaktere, Optionen (Sound/Stimme/Grafik), Steuerung.
 - Deutsche Sprachausgabe: Erzaehlerin vor jedem Fall, vertonte Dialoge zwischen Sam und

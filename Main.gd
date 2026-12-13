@@ -16,7 +16,7 @@ const STORY_TEXTS := [
 	"Gordon Walker, der Jäger, ist jetzt selbst ein Vampir. Er jagt Sam, weil er glaubt, Sam werde böse. Die Brüder müssen einen der ihren töten.",
 	"Die letzte Nacht. Deans Pakt läuft um Mitternacht aus. Lilith hält seinen Vertrag, und die Höllenhunde sind schon unterwegs. Sam und Dean kämpfen um Deans Seele. Kein Ausweg für die Bösen.",
 ]
-var settings := {"music": 0.8, "sfx": 0.9, "voice": true, "voice_vol": 1.0, "sens": 1.0, "quality": 2, "fullscreen": false}
+var settings := {"music": 0.45, "sfx": 0.85, "voice": true, "voice_vol": 1.0, "sens": 1.0, "quality": 2, "fullscreen": false}
 var voice_player: AudioStreamPlayer
 var bark_cd := 0.0
 var step_t := 0.0
@@ -809,7 +809,7 @@ const HIDE_NODES := ["Knife", "Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Th
 	"Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff", "1H_Sword", "2H_Sword", "1H_Axe",
 	"2H_Axe", "Shield", "Mage_Hat"]
 func hide_weapon_meshes(n: Node) -> void:
-	if n.name in HIDE_NODES and n is Node3D:
+	if (n.name in HIDE_NODES or "Joints" in n.name) and n is Node3D:
 		n.visible = false
 	for c in n.get_children():
 		hide_weapon_meshes(c)
@@ -862,6 +862,41 @@ func set_model_material(n: Node, m: Material) -> void:
 	for c in n.get_children():
 		set_model_material(c, m)
 
+func add_hair(ch: Dictionary, who: String) -> void:
+	var head_ba := bone_attach(ch, "Head")
+	if head_ba == null:
+		return
+	var hair_colors := {"Dean": Color(0.3, 0.2, 0.11), "Sam": Color(0.22, 0.15, 0.09),
+		"ghost": Color(0.05, 0.05, 0.08), "lilith": Color(0.85, 0.72, 0.4),
+		"clown": Color(0.8, 0.15, 0.1), "demon": Color(0.06, 0.05, 0.05),
+		"azazel": Color(0.35, 0.33, 0.3), "sin": Color(0.1, 0.07, 0.06),
+		"vampire": Color(0.12, 0.1, 0.09)}
+	var hc: Color = hair_colors.get(who, Color(0.2, 0.14, 0.09))
+	var long_hair := who in ["Sam", "ghost", "lilith", "demon"]
+	var cap := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.115
+	sm.height = 0.23
+	sm.radial_segments = 20
+	sm.rings = 12
+	cap.mesh = sm
+	cap.material_override = mat(hc, 0.92)
+	cap.scale = Vector3(0.92, 1.02, 0.98)
+	cap.position = Vector3(0, 0.055, 0.018)
+	head_ba.add_child(cap)
+	if long_hair:
+		var back := MeshInstance3D.new()
+		var bm := SphereMesh.new()
+		bm.radius = 0.11
+		bm.height = 0.22
+		bm.radial_segments = 16
+		bm.rings = 10
+		back.mesh = bm
+		back.material_override = mat(hc, 0.92)
+		back.scale = Vector3(0.95, 2.1, 0.55)
+		back.position = Vector3(0, -0.14, 0.075)
+		head_ba.add_child(back)
+
 func apply_clothing_shader(ch: Dictionary, who: String) -> void:
 	# Kleidung per Koerperzone im Shader: folgt jeder Animation perfekt
 	var palettes := {
@@ -886,25 +921,48 @@ render_mode diffuse_lambert_wrap, specular_schlick_ggx;
 uniform vec4 jacket : source_color;
 uniform vec4 shirt : source_color;
 uniform vec4 jeans : source_color = vec4(0.12, 0.15, 0.27, 1.0);
-uniform vec4 skin : source_color = vec4(0.95, 0.74, 0.58, 1.0);
+uniform vec4 skin : source_color = vec4(0.93, 0.7, 0.54, 1.0);
 uniform vec4 hairc : source_color;
 uniform float hairline = 1.66;
+uniform float beard = 0.0;
 varying vec3 lp;
+float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 45.164))) * 43758.5453); }
 void vertex() { lp = VERTEX.y > 10.0 ? VERTEX * 0.01 : VERTEX; }
 void fragment() {
 	vec3 c = skin.rgb;
 	float y = lp.y;
-	if (y < 0.14) { c = vec3(0.1, 0.07, 0.05); }
-	else if (y < 0.98) { c = jeans.rgb; }
-	else if (y < 1.52) {
-		c = jacket.rgb;
-		if (abs(lp.x) < 0.085 && lp.z > 0.02) { c = shirt.rgb; }
+	float noise = 0.92 + 0.16 * hash(floor(lp * 90.0));
+	if (y < 0.14) { c = vec3(0.09, 0.06, 0.04); }
+	else if (y < 0.98) {
+		c = jeans.rgb * noise;
+		if (y > 0.9) { c *= 0.8; }
+		if (abs(lp.x) < 0.012 && lp.z > 0.05) { c *= 0.75; }
 	}
-	if (y > 1.5 && abs(lp.x) > 0.3) { c = jacket.rgb; }
-	if (y > hairline) { c = hairc.rgb; }
-	if (y > 1.58 && lp.z < -0.05) { c = hairc.rgb; }
+	else if (y < 1.52) {
+		c = jacket.rgb * noise;
+		if (abs(lp.x) < 0.085 && lp.z < -0.02) {
+			c = shirt.rgb;
+			float plaid = step(0.5, fract(lp.x * 22.0)) * 0.18 + step(0.5, fract(y * 22.0)) * 0.18;
+			c *= 0.85 + plaid;
+			if (abs(lp.x) < 0.008) { c *= 0.6; }
+		}
+		if (abs(abs(lp.x) - 0.085) < 0.006 && lp.z < -0.02) { c *= 0.55; }
+	}
+	if (y > 1.5 && abs(lp.x) > 0.3) { c = jacket.rgb * noise; }
+	if (y > 1.52 && y < 1.56 && abs(lp.x) < 0.09 && lp.z < 0.0) { c = shirt.rgb * 0.9; }
+	// Gesicht
+	if (lp.z < -0.07 && y > 1.54 && y < 1.76) {
+		float ax = abs(lp.x);
+		if (y > 1.655 && y < 1.685 && ax > 0.022 && ax < 0.058) { c = vec3(0.08, 0.06, 0.05); }
+		if (y > 1.695 && y < 1.715 && ax > 0.02 && ax < 0.062) { c = hairc.rgb; }
+		if (y > 1.575 && y < 1.595 && ax < 0.032) { c = vec3(0.45, 0.22, 0.2); }
+		if (beard > 0.5 && y < 1.62 && y > 1.53) { c = mix(c, hairc.rgb, 0.45); }
+	}
+	if (y > hairline) { c = hairc.rgb * (0.9 + 0.2 * hash(floor(lp * 140.0))); }
+	if (y > 1.56 && lp.z > 0.04) { c = hairc.rgb; }
 	ALBEDO = c;
-	ROUGHNESS = 0.82;
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.25;
 }
 """
 	var sm := ShaderMaterial.new()
@@ -912,6 +970,7 @@ void fragment() {
 	sm.set_shader_parameter("jacket", jacket)
 	sm.set_shader_parameter("shirt", shirt)
 	sm.set_shader_parameter("hairc", hair_c)
+	sm.set_shader_parameter("beard", 1.0 if who in ["Dean", "azazel", "vampire"] else 0.0)
 	sm.set_shader_parameter("hairline", 1.68 if who == "Dean" else (1.6 if who in ["ghost", "lilith", "Sam"] else 1.66))
 	set_model_material(ch.node, sm)
 
@@ -974,6 +1033,7 @@ func dress_character(ch: Dictionary, skin_c: Color, jacket_c: Color, shirt_c: Co
 func make_brother(bname: String, height: float, jacket: Color, hair: Color, long_hair: bool) -> Dictionary:
 	var ch := load_character("res://assets/models/Xbot.glb", Color.WHITE, height)
 	apply_clothing_shader(ch, bname)
+	add_hair(ch, bname)
 	var n: Node3D = ch.node
 	add_child(n)
 	if bname == "Dean":
@@ -1079,6 +1139,7 @@ func make_enemy(kind: String, color: Color, scl: float) -> Node3D:
 			"ghost": h = 1.88
 		var ch := load_character("res://assets/models/Xbot.glb", Color.WHITE, h)
 		apply_clothing_shader(ch, kind)
+		add_hair(ch, kind)
 		n.add_child(ch.node)
 		n.set_meta("ch", ch)
 		play_clip(ch, "run", 1.0)
@@ -1172,8 +1233,8 @@ func build_audio() -> void:
 		p.stream = stream
 		add_child(p)
 		players[name] = p
-	players.wind.volume_db = -19.0
-	players.rain.volume_db = -17.0
+	players.wind.volume_db = -30.0
+	players.rain.volume_db = -34.0
 	for nm in ["wind", "rain"]:
 		if players[nm].stream:
 			players[nm].play()
@@ -1187,8 +1248,8 @@ func build_audio() -> void:
 func apply_audio_settings() -> void:
 	var mv := linear_to_db(maxf(settings.music, 0.001))
 	if players.has("menu_music"):
-		players.menu_music.volume_db = mv - 9.0 if not battle_mode else -60.0
-		players.battle_music.volume_db = mv - 11.0 if battle_mode else -60.0
+		players.menu_music.volume_db = mv - 16.0 if not battle_mode else -60.0
+		players.battle_music.volume_db = mv - 14.0 if battle_mode else -60.0
 
 func set_battle_music(on: bool) -> void:
 	battle_mode = on
@@ -1432,7 +1493,7 @@ func build_menu() -> void:
 	# ---------- Hauptmenü ----------
 	var v := menu_screen("main")
 	v.add_child(hud_label("SUPERNATURAL", 96, Color(0.93, 0.96, 1.0), Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER))
-	v.add_child(hud_label("— DIE JAGD —  ·  Staffel 1–3  ·  für Sanny ♥", 30, Color(0.65, 0.82, 1.0), Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(hud_label("— DIE JAGD —  ·  Staffel 1–3  ·  Version 3  ·  für Sanny ♥", 30, Color(0.65, 0.82, 1.0), Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(hud_label("„Rette Menschen. Jage Dinge. Das Familiengeschäft.“", 23, Color(0.85, 0.8, 0.7), Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER))
 	var btn_cont := menu_button("▶  Kampagne fortsetzen")
 	btn_cont.pressed.connect(func() -> void: start_game(unlocked, start_brother_sel))
