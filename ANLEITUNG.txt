@@ -1,0 +1,19 @@
+SUPERNATURAL – Die Jagd (für Sanny)
+
+1. ZIP entpacken
+2. SUPERNATURAL-Die-Jagd.exe doppelklicken – fertig, keine Installation.
+   Falls Windows SmartScreen warnt: "Weitere Informationen" -> "Trotzdem ausführen"
+   (die Datei ist nicht signiert, das ist bei selbstgebauten Spielen normal).
+
+Steuerung:
+WASD + Maus  laufen und zielen
+Linksklick   Salzflinte        R  nachladen
+F            Eisen/Messing     Q  Weihwasser
+Tab          Sam/Dean wechseln E  Spur untersuchen / Ritual halten
+V            Impala fahren     Shift sprinten, Leertaste ausweichen
+L            Taschenlampe      Esc Pause
+
+Ablauf: Blauen Strahl zum Fall folgen, 3 Spuren finden (EMF piept),
+Monster schwächen, Ritual am orangen Kreis mit E halten.
+9 Fälle aus Staffel 1-3. Fortschritt wird automatisch gespeichert.
+Viel Spaß bei der Jagd!
