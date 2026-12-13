@@ -1,19 +1,33 @@
-SUPERNATURAL – Die Jagd (für Sanny)
+SUPERNATURAL - DIE JAGD (Version 2)
+3D-Fan-Spiel fuer Sanny - Staffeln 1-3
+=======================================
 
-1. ZIP entpacken
-2. SUPERNATURAL-Die-Jagd.exe doppelklicken – fertig, keine Installation.
-   Falls Windows SmartScreen warnt: "Weitere Informationen" -> "Trotzdem ausführen"
-   (die Datei ist nicht signiert, das ist bei selbstgebauten Spielen normal).
+START
+- ZIP entpacken, SUPERNATURAL-Die-Jagd.exe doppelklicken. Keine Installation noetig.
+- Windows SmartScreen warnt evtl. (keine Signatur): "Weitere Informationen" -> "Trotzdem ausfuehren".
 
-Steuerung:
-WASD + Maus  laufen und zielen
-Linksklick   Salzflinte        R  nachladen
-F            Eisen/Messing     Q  Weihwasser
-Tab          Sam/Dean wechseln E  Spur untersuchen / Ritual halten
-V            Impala fahren     Shift sprinten, Leertaste ausweichen
-L            Taschenlampe      Esc Pause
+NEU IN VERSION 2
+- Vollwertiges Hauptmenue: Kampagne, Folgenauswahl, Story-Journal mit allen 60 Folgen
+  der Staffeln 1-3, Charaktere, Optionen (Sound/Stimme/Grafik), Steuerung.
+- Deutsche Sprachausgabe: Erzaehlerin vor jedem Fall, vertonte Dialoge zwischen Sam und
+  Dean und Kampf-Sprueche. Abschaltbar in den Optionen und im Pause-Menue.
+- Neue Musik und Soundeffekte, animierte 3D-Charaktere, HDRI-Nachthimmel,
+  PBR-Texturen, Pfützen, Strassenlaternen, geparkte Autos und mehr Stadt-Details.
 
-Ablauf: Blauen Strahl zum Fall folgen, 3 Spuren finden (EMF piept),
-Monster schwächen, Ritual am orangen Kreis mit E halten.
-9 Fälle aus Staffel 1-3. Fortschritt wird automatisch gespeichert.
-Viel Spaß bei der Jagd!
+SPIELABLAUF
+- 9 spielbare Hauptfaelle (je 3 pro Staffel), alle 60 Folgen im Story-Journal.
+- Pro Fall: Erzaehlerin -> Dialog -> 3 Spuren untersuchen -> Boss schwaechen (unter 25 %)
+  -> in den orangen Ritualkreis stellen und E halten -> Fall geloest.
+- Sam und Dean sind beide spielbar (Tab wechselt), der andere folgt und hilft.
+- Die Impala ("Baby") faehrt mit V.
+
+STEUERUNG
+WASD laufen, Maus zielen, Linksklick Salzflinte, R nachladen, F Eisen/Messing,
+Q Weihwasser, E untersuchen/Ritual, Tab Bruder wechseln, V Impala,
+Shift sprinten, Leertaste ausweichen (im Auto: bremsen), L Taschenlampe,
+Mausrad Kamera, Enter Dialog weiter, Esc Pause.
+
+TIPPS
+- Salz wirkt stark gegen Geister und Hoellenhunde, Weihwasser gegen Daemonen,
+  Eisen/Messing gegen Clown und Vampir. Das EMF zeigt, wie nah das Boese ist.
+- Faellt ein Bruder, zieht der andere ihn raus. Fortschritt wird automatisch gespeichert.
